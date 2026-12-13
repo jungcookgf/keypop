@@ -27,6 +27,19 @@ Little floating keycaps for your Mac desktop. No window, no background — just 
 
 Works on macOS 13 Ventura or newer, Apple Silicon and Intel.
 
+## Windows (beta) 🪟
+
+There's a Windows version too, with the same keys, colors and music choices!
+
+1. Download **Keypop-Windows.zip** from [Releases](../../releases) and unzip it.
+2. Open **Keypop.exe**. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway** (it's a free app without a paid certificate).
+3. The keys appear in the bottom-right corner. The **pixel heart next to the clock** (click the ^ arrow if you don't see it) has the menu: hide/show, always on top, **Color**, **Music key opens** and Quit.
+
+On Windows: **★** switches to the next window (like Alt+Esc), and **▶ MUSIC** opens your music app, and a second click minimizes it (the music keeps playing).
+It's a beta: if something doesn't work, tell me in the community! 💌
+
+Works on Windows 10 and 11 (64-bit), nothing to install.
+
 ## Want your own keys?
 
 This version has my keys. Want different keys or functions? Ask me in the community 💌 — or build your own:
