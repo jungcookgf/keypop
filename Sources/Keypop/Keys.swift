@@ -3,47 +3,69 @@ import SwiftUI
 enum KeyAction {
     case copy
     case paste
-    case youtubeMusic
+    case music // YouTube Music, Spotify or Apple Music (menu bar → Music key opens)
     case nextWindow // Stage Manager: bring the next window from the side strip to the center
     case none // decoration only, for now
 }
 
-enum KeyColor {
-    case pink, white, black
+/// Colour themes, chosen in the menu bar heart → Color. Only the accent keys change.
+enum Theme: String, CaseIterable {
+    case pink, blue, navy
 
-    var top: Color {
+    var title: String {
+        switch self {
+        case .pink: return "Pink"
+        case .blue: return "Blue"
+        case .navy: return "Navy"
+        }
+    }
+
+    static let key = "theme"
+    static var current: Theme {
+        get { Theme(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .pink }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: key) }
+    }
+
+    var accent: KeyPalette {
+        switch self {
+        case .pink:
+            return KeyPalette(top: 0xF2389A, topLight: 0xFF6DB8, side: 0xC91C77, sideLight: 0xFF8CC6, ink: 0x111114)
+        case .blue:
+            return KeyPalette(top: 0x3D86FF, topLight: 0x74AAFF, side: 0x1F5ED6, sideLight: 0x9CC3FF, ink: 0x111114)
+        case .navy:
+            return KeyPalette(top: 0x1E3A8A, topLight: 0x3655B3, side: 0x112360, sideLight: 0x5470C9, ink: 0xFFFFFF)
+        }
+    }
+
+    /// colour of the little ▶ on the black MUSIC key
+    var play: Color {
         switch self {
         case .pink: return Color(hex: 0xF2389A)
-        case .white: return Color(hex: 0xFBF9FA)
-        case .black: return Color(hex: 0x1B1A1F)
+        case .blue: return Color(hex: 0x4D90FF)
+        case .navy: return Color(hex: 0x6F94FF)
         }
     }
-    var topLight: Color {
-        switch self {
-        case .pink: return Color(hex: 0xFF6DB8)
-        case .white: return Color(hex: 0xFFFFFF)
-        case .black: return Color(hex: 0x34333A)
-        }
+}
+
+struct KeyPalette {
+    let top: Color, topLight: Color, side: Color, sideLight: Color, ink: Color
+    init(top: UInt32, topLight: UInt32, side: UInt32, sideLight: UInt32, ink: UInt32) {
+        self.top = Color(hex: top)
+        self.topLight = Color(hex: topLight)
+        self.side = Color(hex: side)
+        self.sideLight = Color(hex: sideLight)
+        self.ink = Color(hex: ink)
     }
-    var side: Color {
+}
+
+enum KeyColor {
+    case accent, white, black
+
+    func palette(_ theme: Theme) -> KeyPalette {
         switch self {
-        case .pink: return Color(hex: 0xC91C77)
-        case .white: return Color(hex: 0xD9D2D8)
-        case .black: return Color(hex: 0x0A0A0C)
-        }
-    }
-    var sideLight: Color {
-        switch self {
-        case .pink: return Color(hex: 0xFF8CC6)
-        case .white: return Color(hex: 0xFFFFFF)
-        case .black: return Color(hex: 0x4A4950)
-        }
-    }
-    var ink: Color {
-        switch self {
-        case .pink: return Color(hex: 0x111114)
-        case .white: return Color(hex: 0x111114)
-        case .black: return Color(hex: 0xFFFFFF)
+        case .accent: return theme.accent
+        case .white: return KeyPalette(top: 0xFBF9FA, topLight: 0xFFFFFF, side: 0xD9D2D8, sideLight: 0xFFFFFF, ink: 0x111114)
+        case .black: return KeyPalette(top: 0x1B1A1F, topLight: 0x34333A, side: 0x0A0A0C, sideLight: 0x4A4950, ink: 0xFFFFFF)
         }
     }
 }
@@ -67,11 +89,11 @@ let keyRows: [[KeyDef]] = [
     [
         KeyDef(id: "copy", label: .text("COPY"), color: .white, action: .copy),
         KeyDef(id: "paste", label: .text("PASTE"), color: .white, action: .paste),
-        KeyDef(id: "star", label: .icon(PixelArt.star, pixel: 5, color: .white), color: .pink, action: .nextWindow),
+        KeyDef(id: "star", label: .icon(PixelArt.star, pixel: 5, color: .white), color: .accent, action: .nextWindow),
     ],
     [
-        KeyDef(id: "music", label: .iconText(PixelArt.play, "MUSIC"), color: .black, action: .youtubeMusic, units: 2),
-        KeyDef(id: "heart", label: .icon(PixelArt.heart, pixel: 6), color: .pink, action: .none),
+        KeyDef(id: "music", label: .iconText(PixelArt.play, "MUSIC"), color: .black, action: .music, units: 2),
+        KeyDef(id: "heart", label: .icon(PixelArt.heart, pixel: 6), color: .accent, action: .none),
     ],
 ]
 

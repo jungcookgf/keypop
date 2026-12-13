@@ -81,12 +81,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let top = NSMenuItem(title: "Always on top", action: #selector(toggleOnTop), keyEquivalent: "")
         top.state = alwaysOnTop ? .on : .off
         let reset = NSMenuItem(title: "Move keys to the corner", action: #selector(resetPosition), keyEquivalent: "")
+        let colorItem = NSMenuItem(title: "Color", action: nil, keyEquivalent: "")
+        let colorMenu = NSMenu()
+        for theme in Theme.allCases {
+            let item = NSMenuItem(title: theme.title, action: #selector(pickTheme(_:)), keyEquivalent: "")
+            item.representedObject = theme.rawValue
+            item.state = Theme.current == theme ? .on : .off
+            item.target = self
+            item.image = Self.swatch(theme.accent.top)
+            colorMenu.addItem(item)
+        }
+        colorItem.submenu = colorMenu
+        let musicItem = NSMenuItem(title: "Music key opens", action: nil, keyEquivalent: "")
+        let musicMenu = NSMenu()
+        for choice in MusicApp.allCases {
+            let item = NSMenuItem(title: choice.title, action: #selector(pickMusic(_:)), keyEquivalent: "")
+            item.representedObject = choice.rawValue
+            item.state = MusicApp.current == choice ? .on : .off
+            item.target = self
+            musicMenu.addItem(item)
+        }
+        musicItem.submenu = musicMenu
         let access = NSMenuItem(title: "Accessibility permission…", action: #selector(openAccess), keyEquivalent: "")
         let quit = NSMenuItem(title: "Quit Keypop", action: #selector(quit), keyEquivalent: "q")
         for item in [show, top, reset, access, quit] { item.target = self }
         menu.addItem(show)
         menu.addItem(top)
         menu.addItem(reset)
+        menu.addItem(.separator())
+        menu.addItem(colorItem)
+        menu.addItem(musicItem)
         menu.addItem(.separator())
         menu.addItem(access)
         menu.addItem(.separator())
@@ -120,6 +144,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             a.messageText = "Keypop already has the Accessibility permission ✨"
             a.runModal()
         }
+    }
+
+    @objc private func pickTheme(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let theme = Theme(rawValue: raw) {
+            Theme.current = theme // the keys update right away
+        }
+        rebuildMenu()
+    }
+
+    /// little colour circle shown next to each Color option
+    private static func swatch(_ color: Color) -> NSImage {
+        let ns = NSColor(color)
+        return NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+            ns.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).fill()
+            return true
+        }
+    }
+
+    @objc private func pickMusic(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let choice = MusicApp(rawValue: raw) {
+            MusicApp.current = choice
+        }
+        rebuildMenu()
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

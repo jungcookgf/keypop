@@ -20,7 +20,7 @@ enum Actions {
         switch action {
         case .copy: shortcut(key: 0x08) // C
         case .paste: shortcut(key: 0x09) // V
-        case .youtubeMusic: openYouTubeMusic()
+        case .music: toggleMusic()
         case .nextWindow: nextWindow()
         case .none: break
         }
@@ -92,6 +92,20 @@ enum Actions {
         }
     }
 
+    /// The app with the most recent window on screen (front to back), ignoring `pid` and Keypop.
+    private static func mostRecentApp(excluding pid: pid_t) -> NSRunningApplication? {
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
+        let me = ProcessInfo.processInfo.processIdentifier
+        for w in info {
+            guard (w[kCGWindowLayer as String] as? Int) == 0,
+                  let owner = w[kCGWindowOwnerPID as String] as? pid_t, owner != pid, owner != me,
+                  let app = NSRunningApplication(processIdentifier: owner), app.activationPolicy == .regular
+            else { continue }
+            return app
+        }
+        return nil
+    }
+
     private static func bringToFront(_ app: NSRunningApplication) {
         if let url = app.bundleURL {
             let config = NSWorkspace.OpenConfiguration()
@@ -102,17 +116,37 @@ enum Actions {
         }
     }
 
-    private static func openYouTubeMusic() {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let apps = [
-            "\(home)/Applications/Chrome Apps.localized/YouTube Music.app",
-            "\(home)/Applications/YouTube Music.app",
-            "/Applications/YouTube Music.app",
-        ]
-        if let path = apps.first(where: { FileManager.default.fileExists(atPath: $0) }) {
-            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: .init())
-        } else if let url = URL(string: "https://music.youtube.com") {
-            NSWorkspace.shared.open(url)
+    /// The app you were using before MUSIC brought the music app to the center.
+    private static var beforeMusic: pid_t?
+
+    /// MUSIC: opens your music app in the center; if it's already in the center, sends it back
+    /// to the side (bringing back what you had before) and the music keeps playing.
+    private static func toggleMusic() {
+        let choice = MusicApp.current
+        let front = NSWorkspace.shared.frontmostApplication
+        if let music = choice.runningApp {
+            if front?.processIdentifier == music.processIdentifier {
+                // in the center → back to the side strip
+                if let pid = beforeMusic, let previous = NSRunningApplication(processIdentifier: pid), !previous.isTerminated {
+                    bringToFront(previous)
+                } else if let other = mostRecentApp(excluding: music.processIdentifier) {
+                    bringToFront(other)
+                } else {
+                    music.hide()
+                }
+            } else {
+                // waiting on the side → to the center
+                beforeMusic = front?.processIdentifier
+                bringToFront(music)
+            }
+            return
+        }
+        beforeMusic = front?.processIdentifier
+        if let url = choice.installedURL {
+            NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        } else if let web = choice.website {
+            NSWorkspace.shared.open(web)
         }
     }
+
 }

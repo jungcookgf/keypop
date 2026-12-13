@@ -35,6 +35,7 @@ final class WindowMover {
 struct KeyCap: View {
     let def: KeyDef
     let perform: (KeyAction) -> Void
+    @AppStorage(Theme.key) private var themeRaw = Theme.pink.rawValue
     @State private var pressed = false
     @State private var dragging = false
     @State private var started = false
@@ -42,7 +43,8 @@ struct KeyCap: View {
     private var width: CGFloat { keyUnit * def.units + keyGap * (def.units - 1) }
 
     var body: some View {
-        let c = def.color
+        let c = def.color.palette(Theme(rawValue: themeRaw) ?? .pink)
+        let isBlack = def.color == .black
         let sink: CGFloat = pressed ? 3 : 0
         ZStack(alignment: .top) {
             // the sides of the keycap (what you see around the top face)
@@ -50,7 +52,7 @@ struct KeyCap: View {
                 .fill(LinearGradient(colors: [c.sideLight, c.side, c.side], startPoint: .top, endPoint: .bottom))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.black.opacity(c == .black ? 0.6 : 0.12), lineWidth: 1)
+                        .stroke(Color.black.opacity(isBlack ? 0.6 : 0.12), lineWidth: 1)
                 )
 
             // the top face, where you press
@@ -58,7 +60,7 @@ struct KeyCap: View {
                 .fill(LinearGradient(colors: [c.topLight, c.top], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.white.opacity(c == .black ? 0.12 : 0.45), lineWidth: 1)
+                        .stroke(Color.white.opacity(isBlack ? 0.12 : 0.45), lineWidth: 1)
                 )
                 .overlay(label.foregroundStyle(c.ink))
                 .padding(.horizontal, 8)
@@ -99,15 +101,17 @@ struct KeyCap: View {
     }
 
     @ViewBuilder private var label: some View {
+        let theme = Theme(rawValue: themeRaw) ?? .pink
+        let ink = def.color.palette(theme).ink
         switch def.label {
         case .text(let s):
-            PixelBitmap(rows: PixelArt.text(s), pixel: s.count > 4 ? 2.3 : 2.7, color: def.color.ink, bold: 1.6)
+            PixelBitmap(rows: PixelArt.text(s), pixel: s.count > 4 ? 2.3 : 2.7, color: ink, bold: 1.6)
         case .icon(let rows, let pixel, let color):
-            PixelBitmap(rows: rows, pixel: pixel, color: color ?? def.color.ink)
+            PixelBitmap(rows: rows, pixel: pixel, color: color ?? ink)
         case .iconText(let icon, let s):
             HStack(spacing: 10) {
-                PixelBitmap(rows: icon, pixel: 3.4, color: Color(hex: 0xF2389A))
-                PixelBitmap(rows: PixelArt.text(s), pixel: 3.4, color: def.color.ink, bold: 1.6)
+                PixelBitmap(rows: icon, pixel: 3.4, color: theme.play)
+                PixelBitmap(rows: PixelArt.text(s), pixel: 3.4, color: ink, bold: 1.6)
             }
         }
     }
@@ -116,7 +120,7 @@ struct KeyCap: View {
         switch def.action {
         case .copy: return "Copy (⌘C)"
         case .paste: return "Paste (⌘V)"
-        case .youtubeMusic: return "Open YouTube Music"
+        case .music: return "\(MusicApp.current.title) (click again to send it back)"
         case .nextWindow: return "Next window (Stage Manager)"
         case .none: return "Drag to move"
         }

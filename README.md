@@ -8,13 +8,13 @@ Little floating keycaps for your Mac desktop. No window, no background — just 
 |---|---|
 | **COPY** | Copies what you have selected (⌘C) |
 | **PASTE** | Pastes (⌘V) |
-| **▶ MUSIC** | Opens YouTube Music |
+| **▶ MUSIC** | Brings your music app to the center — click again to send it back to the side (the music keeps playing). Works with **YouTube Music, Spotify or Apple Music**: pick yours in the menu bar heart → *Music key opens* |
 | **★** | Next window — with Stage Manager it brings the next window from the side strip to the center (keep pressing to cycle through all of them) |
 | **♡** | Just for decoration (for now!) |
 
 - Click a key to use it — it works on the app you're in, Keypop never steals the focus.
 - **Drag any key** to move the keys around your screen.
-- The **pixel heart in the menu bar** lets you hide/show the keys, keep them on top, or quit.
+- The **pixel heart in the menu bar** lets you hide/show the keys, keep them on top, pick a **color** (Pink, Blue or Navy), choose your music app, or quit.
 
 ## Install
 
