@@ -4,10 +4,17 @@ on:
   push:
     paths: ['windows/**', '.github/workflows/windows.yml']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Also attach Keypop-Windows.zip to this release (e.g. v1.2)'
+        required: false
+        default: ''
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -53,3 +60,10 @@ jobs:
           path: |
             keys-*.png
             screen.png
+
+      - name: Attach to the release
+        if: ${{ github.event.inputs.release_tag != '' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.inputs.release_tag }}" Keypop-Windows.zip --clobber -R ${{ github.repository }}
