@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Keypop</AssemblyName>
+    <RootNamespace>Keypop</RootNamespace>
+    <Version>1.2.0</Version>
+    <Product>Keypop</Product>
+    <Company>jungcookgf</Company>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <StartupObject>Keypop.Program</StartupObject>
+  </PropertyGroup>
+</Project>
