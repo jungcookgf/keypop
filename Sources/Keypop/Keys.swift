@@ -4,6 +4,7 @@ enum KeyAction {
     case copy
     case paste
     case youtubeMusic
+    case nextWindow // Stage Manager: bring the next window from the side strip to the center
     case none // decoration only, for now
 }
 
@@ -66,7 +67,7 @@ let keyRows: [[KeyDef]] = [
     [
         KeyDef(id: "copy", label: .text("COPY"), color: .white, action: .copy),
         KeyDef(id: "paste", label: .text("PASTE"), color: .white, action: .paste),
-        KeyDef(id: "star", label: .icon(PixelArt.star, pixel: 5, color: .white), color: .pink, action: .none),
+        KeyDef(id: "star", label: .icon(PixelArt.star, pixel: 5, color: .white), color: .pink, action: .nextWindow),
     ],
     [
         KeyDef(id: "music", label: .iconText(PixelArt.play, "MUSIC"), color: .black, action: .youtubeMusic, units: 2),

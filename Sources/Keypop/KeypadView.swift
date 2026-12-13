@@ -117,6 +117,7 @@ struct KeyCap: View {
         case .copy: return "Copy (⌘C)"
         case .paste: return "Paste (⌘V)"
         case .youtubeMusic: return "Open YouTube Music"
+        case .nextWindow: return "Next window (Stage Manager)"
         case .none: return "Drag to move"
         }
     }

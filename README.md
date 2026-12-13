@@ -9,7 +9,8 @@ Little floating keycaps for your Mac desktop. No window, no background — just 
 | **COPY** | Copies what you have selected (⌘C) |
 | **PASTE** | Pastes (⌘V) |
 | **▶ MUSIC** | Opens YouTube Music |
-| **★ ♡** | Just for decoration (for now!) |
+| **★** | Next window — with Stage Manager it brings the next window from the side strip to the center (keep pressing to cycle through all of them) |
+| **♡** | Just for decoration (for now!) |
 
 - Click a key to use it — it works on the app you're in, Keypop never steals the focus.
 - **Drag any key** to move the keys around your screen.
