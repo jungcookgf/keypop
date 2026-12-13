@@ -1,0 +1,40 @@
+# Keypop 🩷
+
+Little floating keycaps for your Mac desktop. No window, no background — just cute 3D pixel keys that do things.
+
+![Keypop keys](docs/keypop.png)
+
+| Key | What it does |
+|---|---|
+| **COPY** | Copies what you have selected (⌘C) |
+| **PASTE** | Pastes (⌘V) |
+| **▶ MUSIC** | Opens YouTube Music |
+| **★ ♡** | Just for decoration (for now!) |
+
+- Click a key to use it — it works on the app you're in, Keypop never steals the focus.
+- **Drag any key** to move the keys around your screen.
+- The **pixel heart in the menu bar** lets you hide/show the keys, keep them on top, or quit.
+
+## Install
+
+1. Download **Keypop.zip** from [Releases](../../releases/latest) and unzip it.
+2. Drag **Keypop.app** into your **Applications** folder and open it.
+3. macOS will say it can't verify the app (it's a free app, not from the App Store). Go to
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+4. Allow **Accessibility** when asked (System Settings → Privacy & Security → Accessibility → turn on Keypop).
+   This is what lets the COPY and PASTE keys press ⌘C / ⌘V for you.
+
+Works on macOS 13 Ventura or newer, Apple Silicon and Intel.
+
+## Want your own keys?
+
+This version has my keys. Want different keys or functions? Ask me in the community 💌 — or build your own:
+
+```bash
+# needs Xcode
+git clone https://github.com/jungcookgf/keypop.git && cd keypop
+# change the keys in Sources/Keypop/Keys.swift, then:
+./scripts/build-app.sh
+```
+
+Made with love by [@jungcookgf](https://github.com/jungcookgf) ✨
