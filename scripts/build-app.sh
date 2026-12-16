@@ -46,7 +46,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 xattr -cr "$APP"
-codesign --force --deep --sign - "$APP"
+# Sign with the local certificate if this Mac has one, so macOS keeps the Accessibility
+# permission after updates; otherwise ad-hoc (the permission must be re-granted after each build).
+if security find-identity -p codesigning 2>/dev/null | grep -q "Keypop Local Signing"; then
+  codesign --force --deep --sign "Keypop Local Signing" "$APP"
+else
+  codesign --force --deep --sign - "$APP"
+fi
 
 # install (quit the running copy first)
 pkill -x Keypop 2>/dev/null || true

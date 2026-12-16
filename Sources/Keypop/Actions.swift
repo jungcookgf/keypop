@@ -16,6 +16,36 @@ enum Actions {
         }
     }
 
+    private static var lastExplained = Date.distantPast
+
+    /// One clear message instead of the system asking again on every click.
+    static func explainPermission() {
+        guard Date().timeIntervalSince(lastExplained) > 3 else { return }
+        lastExplained = Date()
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "Keypop needs the Accessibility permission"
+        alert.informativeText = "COPY and PASTE press ⌘C / ⌘V for you, and macOS only allows that with Accessibility.\n\n1. Open Settings and turn Keypop ON (if it's already on, turn it off and on again).\n2. Then click Restart Keypop — macOS often only notices the change after a restart."
+        alert.addButton(withTitle: "Open Settings")
+        alert.addButton(withTitle: "Restart Keypop")
+        alert.addButton(withTitle: "Later")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: openAccessibilitySettings()
+        case .alertSecondButtonReturn: restart()
+        default: break
+        }
+    }
+
+    /// Quits and opens Keypop again.
+    static func restart() {
+        let path = Bundle.main.bundlePath
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "sleep 0.6; /usr/bin/open \"\(path)\""]
+        try? task.run()
+        NSApp.terminate(nil)
+    }
+
     static func run(_ action: KeyAction) {
         switch action {
         case .copy: shortcut(key: 0x08) // C
@@ -28,7 +58,10 @@ enum Actions {
 
     /// Presses ⌘ + key in whatever app is in front (Keypop never takes the focus).
     private static func shortcut(key: CGKeyCode) {
-        guard ensureAccessibility(prompt: true) else { return }
+        guard AXIsProcessTrusted() else {
+            explainPermission()
+            return
+        }
         let src = CGEventSource(stateID: .hidSystemState)
         let down = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: true)
         let up = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: false)

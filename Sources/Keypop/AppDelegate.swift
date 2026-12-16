@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import SwiftUI
 
 /// A window that never steals focus: clicking a key keeps your other app active,
@@ -25,8 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         makePanel()
         makeMenuBarIcon()
-        // ask for the Accessibility permission right away (only shows the first time)
-        Actions.ensureAccessibility(prompt: true)
+        // ask for the Accessibility permission right away (macOS only shows this if it's missing)
+        if !AXIsProcessTrusted() { Actions.ensureAccessibility(prompt: true) }
     }
 
     private func makePanel() {
@@ -103,8 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         musicItem.submenu = musicMenu
         let access = NSMenuItem(title: "Accessibility permission…", action: #selector(openAccess), keyEquivalent: "")
+        let restart = NSMenuItem(title: "Restart Keypop", action: #selector(restartApp), keyEquivalent: "")
         let quit = NSMenuItem(title: "Quit Keypop", action: #selector(quit), keyEquivalent: "q")
-        for item in [show, top, reset, access, quit] { item.target = self }
+        for item in [show, top, reset, access, restart, quit] { item.target = self }
         menu.addItem(show)
         menu.addItem(top)
         menu.addItem(reset)
@@ -114,6 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         menu.addItem(access)
         menu.addItem(.separator())
+        menu.addItem(restart)
         menu.addItem(quit)
         statusItem.menu = menu
     }
@@ -137,8 +140,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         rebuildMenu()
     }
 
+    @objc private func restartApp() { Actions.restart() }
+
     @objc private func openAccess() {
-        if !Actions.ensureAccessibility(prompt: true) { Actions.openAccessibilitySettings() }
+        if !AXIsProcessTrusted() { Actions.explainPermission() }
         else {
             let a = NSAlert()
             a.messageText = "Keypop already has the Accessibility permission ✨"
